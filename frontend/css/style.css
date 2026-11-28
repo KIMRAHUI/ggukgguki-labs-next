@@ -1189,11 +1189,10 @@ body:has(#chatbot-view:not(.hidden)) .header-nav {
 
 #gguk-tabs button[role="tab"].selected,
 #gguk-tabs button[role="tab"][aria-selected="true"] {
-  height: 48px !important;
-  min-height: 48px !important;
+  height: 44px !important;
+  min-height: 44px !important;
   padding: 0 22px !important;
   border: 1px solid #e3e6ea !important;
-  border-top: 3px solid var(--chat-blue) !important;
   border-bottom: 1px solid var(--white) !important;
   border-radius: 12px 12px 0 0 !important;
   background: var(--white) !important;

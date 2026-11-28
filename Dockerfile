@@ -12,7 +12,6 @@ ENV PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-COPY assets ./assets
 
 # hf-pull
 FROM base AS hf-pull
@@ -28,8 +27,8 @@ FROM base AS frontend
 
 RUN uv sync --frozen --no-dev --no-cache --group frontend
 
-COPY frontend.py style.css progress.css ./
+COPY frontend ./frontend
 
 EXPOSE 7860
 
-CMD ["uv", "run", "--no-sync", "python", "frontend.py"]
+CMD ["uv", "run", "--no-sync", "python", "frontend/app.py"]
