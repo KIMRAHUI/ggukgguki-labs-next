@@ -15,6 +15,17 @@ B2G 입찰지원 컨설팅 스타트업 '입찰메이트'의 사내 도구를 �
 ![메인 화면](./images/home.png)
 <img width="760" height="534" alt="채팅 화면" src="https://github.com/user-attachments/assets/73ed245b-798a-4e1a-a3c9-41819948dff8"/>
 
+## 팀 프로젝트 이후 개인 고도화 (`ggukgguki-labs-next`)
+팀 프로젝트 종료 후, 빠른 프로토타이핑 과정에서 쌓인 기술 부채를 해소하고 운영 안정성·테스트 가능성을 높이기 위해 아래 개선을 단계별 PR로 진행했습니다. (백엔드 API 계약과 기존 동작은 그대로 유지)
+| &nbsp;&nbsp;&nbsp;&nbsp;영역&nbsp;&nbsp;&nbsp;&nbsp; | 문제 / 배경 | 개선 내용 | &nbsp;&nbsp;&nbsp;&nbsp;검증&nbsp;&nbsp;&nbsp;&nbsp; |
+|---|---|---|---|
+| **문맥 유지<br/>버그 수정** | 사업명 없는 후속 질문에서 챗봇 답변 속 흔한 단어("입찰", "업체")가 타 공고 파일명과 겹쳐 엉뚱한 공고가 선택됨 | `doc_from_history()`에서 `role=user` 질문을 우선 탐색하고, 없을 때만 답변으로 폴백하도록 수정 | 가짜 공고 2건<br/>단위 테스트 4건 추가 |
+| **구조 분리 ·<br/>기술 부채 해소** | 빠른 기능 검증을 위해 `engines/final_writer/writer.py` 한 파일(3,818줄)에 모든 로직이 집중됨 | 먼저 라우팅·그래프 테스트로 동작을 고정한 뒤 6개 책임 모듈(`chat`, `schedule`, `budget`, `form`, `guide`, `router`)로 분리 (`writer.py` 979줄로 축소, `baseline.py` 무수정 호환) | 단계별 `pytest` 검증<br/>(27건 추가) |
+| **프론트엔드 ·<br/>HTTP 통일** | 루트에 `frontend.py`, CSS, 이미지가 혼재되어 있고 HTTP 클라이언트가 `httpx`로 분산됨 | `frontend/`(`app.py`, `css/`, `assets/`)로 분리, `Path(__file__)` 기준 경로·Dockerfile·README 정비, `httpx` → `httpx2` 통일 및 `sheet_log` 요청 전 Fail-fast 검증 추가 | 전용 테스트 16건 추가<br/>(`frontend` 6 + `sheet_log` 10) |
+| **로깅 통일 ·<br/>보안 강화** | 엔진·프론트엔드의 진단용 출력이 `print()`로 흩어져 있어 장애 추적이 어려움 | `backend/`와 동일한 `loguru` 로거로 통일(CLI 출력용 `print` 유지). 프론트 예외 로그는 `logger.exception()`의 `diagnose=True`로 `X-API-KEY`가 노출되는 위험을 차단하기 위해 `logger.error()` 적용 | `uv run pytest -v`<br/>**47 passed**,<br/>`pre-commit(ruff)` 통과 |
+- **테스트 실행**: `uv run pytest -v` (외부 데이터·API 키 없이 47건 전체 통과)
+
+
 ## 팀
 
 <div>
