@@ -34,7 +34,7 @@ B2G 입찰지원 컨설팅 스타트업 '입찰메이트'의 사내 도구를 �
 
 <div>
 
-### [꾹꾹이 랩스🐈‍⬛](https://app.notion.com/p/Part3-2-40f77fa64f7f80f1bf9bc40b38dfc75f)
+### [꾹꾹이 랩스🐈](https://app.notion.com/p/Part3-2-40f77fa64f7f80f1bf9bc40b38dfc75f)
 
 | <img src="https://github.com/headache404.png" width="120" height="120"> | <img src="https://github.com/9enius9un.png" width="120" height="120"> | <img src="https://github.com/KIMRAHUI.png" width="120" height="120"> | <img src="https://github.com/juhee4839.png" width="120" height="120"> | <img src="https://github.com/soul8327.png" width="120" height="120"> | <img src="https://github.com/jylee10279.png" width="120" height="120"> |
 |:---:|:---:|:---:|:---:|:---:|:---:|
