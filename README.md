@@ -13,7 +13,7 @@ B2G 입찰지원 컨설팅 스타트업 '입찰메이트'의 사내 도구를 �
 실험 과정 · 분석 · 결론은 [최종 보고서(PDF)](docs/part3_2_ggukgguki_labs_report.pdf)에 정리되어 있습니다.
 
 ![메인 화면](./images/home.png)
-![채팅 화면](./images/chat.png)
+![채팅 화면]<img width="760" height="534" alt="채팅 화면" src="https://github.com/user-attachments/assets/73ed245b-798a-4e1a-a3c9-41819948dff8"/>
 
 ## 팀
 
