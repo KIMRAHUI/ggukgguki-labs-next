@@ -27,7 +27,8 @@
 import os
 from datetime import datetime
 
-import httpx
+import httpx2
+from loguru import logger
 
 try:  # python-dotenv 가 설치돼 있으면 .env 를 읽습니다. 없으면 환경 변수만 씁니다.
     from dotenv import load_dotenv
@@ -36,7 +37,7 @@ try:  # python-dotenv 가 설치돼 있으면 .env 를 읽습니다. 없으면 �
 except ImportError:
     pass
 
-TIMEOUT = httpx.Timeout(30.0, connect=5.0)
+TIMEOUT = httpx2.Timeout(30.0, connect=5.0)
 
 
 def _params_to_text(params) -> str:
@@ -72,7 +73,22 @@ def log_experiment(
     }
 
     if not url:
-        print(f"[시트 기록 건너뜀] SHEET_WEBHOOK_URL 이 비어 있습니다. 내용: {row}")
+        logger.warning(
+            "[시트 기록 건너뜀] SHEET_WEBHOOK_URL 이 비어 있습니다. 내용: {}", row
+        )
+        return False
+
+    if not url.startswith(("http://", "https://")):
+        logger.warning(
+            "[시트 기록 건너뜀] SHEET_WEBHOOK_URL 이 http(s):// 로 시작하지 않습니다. 내용: {}",
+            row,
+        )
+        return False
+
+    if not secret:
+        logger.warning(
+            "[시트 기록 건너뜀] SHEET_SECRET 이 비어 있습니다. 내용: {}", row
+        )
         return False
 
     body = {"secret": secret, "row": row}
@@ -81,18 +97,21 @@ def log_experiment(
 
     try:
         # Apps Script 웹 앱은 302 리다이렉트로 응답하므로 follow_redirects 가 꼭 필요합니다.
-        res = httpx.post(url, json=body, timeout=TIMEOUT, follow_redirects=True)
+        res = httpx2.post(url, json=body, timeout=TIMEOUT, follow_redirects=True)
         res.raise_for_status()
         result = res.json()
     except Exception as e:
-        print(f"[시트 기록 실패] {type(e).__name__}: {e}")
+        logger.warning("[시트 기록 실패] {}: {}", type(e).__name__, e)
         return False
 
     if not result.get("ok"):
-        print(f"[시트 기록 실패] 서버 응답: {result}")
+        logger.warning("[시트 기록 실패] 서버 응답: {}", result)
         return False
 
-    print(
-        f"[시트 기록 완료] {name} ({result.get('tab', '')} {result.get('row', '')}행)"
+    logger.info(
+        "[시트 기록 완료] {} ({} {}행)",
+        name,
+        result.get("tab", ""),
+        result.get("row", ""),
     )
     return True
