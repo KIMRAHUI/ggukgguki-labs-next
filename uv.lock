@@ -2846,6 +2846,8 @@ name = "project"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "httpx2" },
+    { name = "loguru" },
     { name = "python-dotenv" },
 ]
 
@@ -2886,7 +2888,11 @@ preprocess = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "python-dotenv", specifier = ">=1.2.4" }]
+requires-dist = [
+    { name = "httpx2", specifier = ">=2.16.0" },
+    { name = "loguru", specifier = ">=0.7.3" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
+]
 
 [package.metadata.requires-dev]
 backend = [
