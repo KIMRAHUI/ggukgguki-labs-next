@@ -61,16 +61,36 @@ B2G 입찰지원 컨설팅 스타트업 '입찰메이트'의 사내 도구를 �
 
 ## 팀
 
-<div>
-
-### [꾹꾹이 랩스🐈](https://app.notion.com/p/Part3-2-40f77fa64f7f80f1bf9bc40b38dfc75f)
-
-| <img src="https://github.com/headache404.png" width="120" height="120"> | <img src="https://github.com/9enius9un.png" width="120" height="120"> | <img src="https://github.com/KIMRAHUI.png" width="120" height="120"> | <img src="https://github.com/juhee4839.png" width="120" height="120"> | <img src="https://github.com/soul8327.png" width="120" height="120"> | <img src="https://github.com/jylee10279.png" width="120" height="120"> |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| **[서동현](https://github.com/headache404)** | **[김건](https://github.com/9enius9un)** | **[김라희](https://github.com/KIMRAHUI)** | **[김주희](https://github.com/juhee4839)** | **[신재민](https://github.com/soul8327)** | **[이주엽](https://github.com/jylee10279)** |
-| 팀장 · 리드 · 속도 개선 | Baseline · 모델 비교 | 엔진 고도화 · 작성 도우미 | 오타 강건성 · 디자인 | 청킹 · 검색 실험 | 백엔드 · 배포 |
-
-</div>
+<table>
+  <thead>
+    <tr>
+      <th width="140" align="center"><img src="https://github.com/headache404.png" width="120" height="120" alt="서동현" /></th>
+      <th width="140" align="center"><img src="https://github.com/9enius9un.png" width="120" height="120" alt="김건" /></th>
+      <th width="140" align="center"><img src="https://github.com/KIMRAHUI.png" width="120" height="120" alt="김라희" /></th>
+      <th width="140" align="center"><img src="https://github.com/juhee4839.png" width="120" height="120" alt="김주희" /></th>
+      <th width="140" align="center"><img src="https://github.com/soul8327.png" width="120" height="120" alt="신재민" /></th>
+      <th width="140" align="center"><img src="https://github.com/jylee10279.png" width="120" height="120" alt="이주엽" /></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><a href="https://github.com/headache404"><b>서동현</b></a></td>
+      <td align="center"><a href="https://github.com/9enius9un"><b>김건</b></a></td>
+      <td align="center"><a href="https://github.com/KIMRAHUI"><b>김라희</b></a></td>
+      <td align="center"><a href="https://github.com/juhee4839"><b>김주희</b></a></td>
+      <td align="center"><a href="https://github.com/soul8327"><b>신재민</b></a></td>
+      <td align="center"><a href="https://github.com/jylee10279"><b>이주엽</b></a></td>
+    </tr>
+    <tr>
+      <td align="center">팀장 · 리드<br/>속도 개선</td>
+      <td align="center">Baseline<br/>모델 비교</td>
+      <td align="center">엔진 고도화<br/>작성 도우미</td>
+      <td align="center">오타 강건성<br/>디자인</td>
+      <td align="center">청킹 ·<br/>검색 실험</td>
+      <td align="center">백엔드 ·<br/>배포</td>
+    </tr>
+  </tbody>
+</table>
 
 <table>
   <thead>
