@@ -86,7 +86,7 @@ flowchart LR
 |---|---|
 | `backend/` | FastAPI 서버 (라우터, 서비스, 스키마, 설정) |
 | `engines/` | RAG 엔진 구현 (`final`, `local_final`, `final_writer`) |
-| `frontend.py` | Gradio 채팅 화면 |
+| `frontend/` | Gradio 채팅 화면 (`app.py`, `css/`, `assets/`) |
 | `ai/data_basic/` | 데이터 파이프라인 (문서 변환, OCR, 전처리, EDA, 청킹·임베딩·재순위 비교, 골든셋 점검) |
 | `scripts/typo/` | 오타 강건성 실험 |
 | `common/` | 실험 기록 (구글 시트 연동) |
@@ -331,7 +331,7 @@ ollama pull embeddinggemma
 ```bash
 # 실행
 uv run uvicorn backend.main:app --port 8000
-uv run python frontend.py
+uv run python frontend/app.py
 ```
 
 
@@ -367,7 +367,7 @@ curl -X POST http://localhost:8000/chat/ \
 1. `engines/<engine_id>/` 폴더를 생성합니다.
 2. 폴더 안에 `answer(message, history)` 함수를 구현합니다.
 3. `backend/config.py`의 `ENGINE_IDS`에 `engine_id`를 추가합니다.
-4. `frontend.py`의 `ENGINES` 목록에도 같은 `engine_id`로 탭을 추가합니다.
+4. `frontend/app.py`의 `ENGINES` 목록에도 같은 `engine_id`로 탭을 추가합니다.
 
 ### 함수 규격
 
@@ -378,7 +378,7 @@ curl -X POST http://localhost:8000/chat/ \
 | 입력 `history` | 이전 대화 기록 (`[{"role": "user" 또는 "assistant", "content": "..."}, ...]`) |
 | 출력 | 답변 (문자열) |
 
-> `engine_id`는 폴더 이름, `config.py`, `frontend.py`에서 **글자까지 동일하게** 맞춰야 합니다. 하나라도 다르면 404가 발생합니다.
+> `engine_id`는 폴더 이름, `config.py`, `frontend/app.py`에서 **글자까지 동일하게** 맞춰야 합니다. 하나라도 다르면 404가 발생합니다.
 
 
 ## 평가

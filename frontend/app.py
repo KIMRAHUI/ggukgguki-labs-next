@@ -22,7 +22,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import gradio as gr
-import httpx
+import httpx2
 from dotenv import load_dotenv
 
 # [수정 끝 ①]
@@ -36,15 +36,17 @@ APP_TITLE = "꾹꾹이 랩스 | 공고 작성 챗봇 서비스"
 # 실사용(compose.yaml파일에서 관리)
 BACKEND_URL = os.getenv("BACKEND_URL")
 
-# 백엔드 응답을 기다리는 최대 시간(초)입니다. httpx 기본값(5초)은 LLM 답변에 너무 짧아 늘렸습니다.
+# 백엔드 응답을 기다리는 최대 시간(초)입니다. httpx2 기본값(5초)은 LLM 답변에 너무 짧아 늘렸습니다.
 # 서버에 아예 연결이 안 될 때는 5초 안에 포기하고, 연결된 뒤 답변을 기다리는 시간만 길게 잡습니다.
 # 환경 변수 BACKEND_TIMEOUT 으로 바꿀 수 있습니다.
-BACKEND_TIMEOUT = httpx.Timeout(float(os.getenv("BACKEND_TIMEOUT", "300")), connect=5.0)
+BACKEND_TIMEOUT = httpx2.Timeout(float(os.getenv("BACKEND_TIMEOUT", "300")), connect=5.0)
 
-# 화면 디자인(CSS)은 같은 폴더의 style.css 에 모아 두었습니다.
-CSS_PATH = Path(__file__).parent / "style.css"
+FRONTEND_DIR = Path(__file__).resolve().parent
+
+# 화면 디자인(CSS)은 frontend/css/ 폴더에 모아 두었습니다.
+CSS_PATH = FRONTEND_DIR / "css" / "style.css"
 PROGRESS_CSS_PATH = (
-    Path(__file__).parent / "progress.css"
+    FRONTEND_DIR / "css" / "progress.css"
 )  # [수정 ②] 기다리는 동안 보이는 고양이 발바닥 도도동 로딩
 
 # (engine_id, 탭 이름, 소개). engine_id 는 백엔드 config.ENGINE_IDS 와 글자까지 같아야 합니다.
@@ -68,7 +70,7 @@ def call_backend(engine_id: str, session_id: str, message: str) -> str:
     }
 
     response = (
-        httpx.post(url=url, headers=headers, json=request_body, timeout=BACKEND_TIMEOUT)
+        httpx2.post(url=url, headers=headers, json=request_body, timeout=BACKEND_TIMEOUT)
         .raise_for_status()
         .json()
     )
@@ -100,13 +102,13 @@ def make_chat_fn(engine_id: str):
             return "질문을 입력해 주세요."
         try:
             return call_backend(engine_id, session_id, text)
-        except httpx.HTTPStatusError as e:
+        except httpx2.HTTPStatusError as e:
             # 백엔드에서 에러가 발생한 경우입니다(엔진 로딩, API Key 인증 등).
             resp = e.response.json()
             detail = resp["detail"]
             print(f"[backend error] {e.response.status_code}")
             return detail
-        except httpx.ReadTimeout:
+        except httpx2.ReadTimeout:
             # 서버에는 연결됐지만 답변이 늦어지는 경우입니다.
             return "답변이 오래 걸리고 있습니다. 잠시 후 다시 시도해 주세요."
         except Exception as e:
@@ -120,8 +122,8 @@ def make_chat_fn(engine_id: str):
 # =============================================================================
 # [수정 시작 ③] 화면 기능 (백엔드 코드와 분리된 별도 함수들)
 # =============================================================================
-PROJECT_ROOT = Path(__file__).resolve().parent
-ASSETS_DIR = PROJECT_ROOT / "assets"
+PROJECT_ROOT = FRONTEND_DIR.parent
+ASSETS_DIR = FRONTEND_DIR / "assets"
 DOWNLOAD_DIR = Path(
     os.getenv("GUIDE_DIR", PROJECT_ROOT / "outputs" / "guides")
 ).resolve()
