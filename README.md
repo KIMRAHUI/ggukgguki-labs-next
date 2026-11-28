@@ -17,15 +17,44 @@ B2G 입찰지원 컨설팅 스타트업 '입찰메이트'의 사내 도구를 �
 
 ## 팀 프로젝트 이후 개인 고도화 (`ggukgguki-labs-next`)
 
-팀 프로젝트 종료 후, 빠른 프로토타이핑 과정에서 쌓인 기술 부채를 해소하고 운영 안정성·UX·테스트 가능성을 높이기 위해 5가지 개선을 단계별 PR로 진행했습니다. (백엔드 API 계약과 기존 동작은 그대로 유지)
+팀 프로젝트 종료 후, 빠른 프로토타이핑 과정에서 쌓인 기술 부채를 해소하고 운영 안정성·UX·테스트 가능성을 높이기 위해 5가지 개선을 단계별 PR로,<br> 진행했습니다. (백엔드 API 계약과 기존 동작은 그대로 유지)
 
-| 영역 | 핵심 개선 내용 | 검증 |
-|---|---|---|
-| **문맥 유지 버그 수정** | 후속 질문에서 챗봇 답변의 흔한 단어("입찰", "업체")로 엉뚱한 공고가 잡히던 문제를 `doc_from_history()`에서 `role=user` 우선 탐색으로 해결 | 가짜 공고 단위 테스트 4건 |
-| **모듈 분리 · 기술 부채 해소** | 3,818줄 단일 파일(`writer.py`)을 테스트로 동작 고정 후 6개 책임 모듈(`chat`, `schedule`, `budget`, `form`, `guide`, `router`)로 분리 (`writer.py` 979줄, `baseline.py` 무수정 호환) | 단계별 `pytest` 27건 |
-| **프론트 구조화 · HTTP 통일** | 루트 혼재 파일을 `frontend/`(`app.py`, `css/`, `assets/`)로 분리하고 `Path(__file__)` 경로·Docker 정비. `httpx` → `httpx2` 통일 및 `sheet_log` 요청 전 Fail-fast 검증 추가 | 전용 테스트 16건 |
-| **로깅 통일 · 보안 강화** | 엔진·프론트 진단용 `print()`를 `loguru`로 통일(CLI 출력 유지). `logger.exception()`의 `diagnose=True`로 `X-API-KEY`가 노출되는 위험을 `logger.error()`로 차단 | `pre-commit(ruff)` 통과 |
-| **새로고침 대화·세션 유지** | 로그인·DB 없이 `gr.BrowserState`(`localStorage`)를 최상위 마운트 + `additional_outputs`로 연결해 F5 새로고침 시 화면 위치·탭·대화·세션 유지 | 상태 복원·저장 테스트 5건 |
+<table>
+  <thead>
+    <tr>
+      <th width="180" align="center">영역</th>
+      <th>핵심 개선 내용</th>
+      <th width="160" align="center">검증</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><b>문맥 유지 버그 수정</b></td>
+      <td>후속 질문에서 챗봇 답변의 흔한 단어("입찰", "업체")로 엉뚱한 공고가 잡히던 문제를 <code>doc_from_history()</code>에서 <code>role=user</code> 우선 탐색으로 해결</td>
+      <td align="center">가짜 공고<br/>단위 테스트 4건</td>
+    </tr>
+    <tr>
+      <td align="center"><b>모듈 분리 ·<br/>기술 부채 해소</b></td>
+      <td>3,818줄 단일 파일(<code>writer.py</code>)을 테스트로 동작 고정 후 6개 책임 모듈(<code>chat</code>, <code>schedule</code>, <code>budget</code>, <code>form</code>, <code>guide</code>, <code>router</code>)로 분리 (<code>writer.py</code> 979줄, <code>baseline.py</code> 무수정 호환)</td>
+      <td align="center">단계별 <code>pytest</code><br/>27건 추가</td>
+    </tr>
+    <tr>
+      <td align="center"><b>프론트 구조화 ·<br/>HTTP 통일</b></td>
+      <td>루트 혼재 파일을 <code>frontend/</code>(<code>app.py</code>, <code>css/</code>, <code>assets/</code>)로 분리하고 <code>Path(__file__)</code> 경로·Docker 정비. <code>httpx</code> → <code>httpx2</code> 통일 및 <code>sheet_log</code> 요청 전 Fail-fast 검증 추가</td>
+      <td align="center">전용 테스트 16건<br/>(<code>frontend</code> 6 · <code>sheet_log</code> 10)</td>
+    </tr>
+    <tr>
+      <td align="center"><b>로깅 통일 ·<br/>보안 강화</b></td>
+      <td>엔진·프론트 진단용 <code>print()</code>를 <code>loguru</code>로 통일(CLI 출력 유지). <code>logger.exception()</code>의 <code>diagnose=True</code>로 <code>X-API-KEY</code>가 노출되는 위험을 <code>logger.error()</code>로 차단</td>
+      <td align="center"><code>pre-commit(ruff)</code><br/>전 항목 통과</td>
+    </tr>
+    <tr>
+      <td align="center"><b>새로고침<br/>대화 · 세션 유지</b></td>
+      <td>로그인·DB 없이 <code>gr.BrowserState</code>(<code>localStorage</code>)를 최상위 마운트 + <code>additional_outputs</code>로 연결해 F5 새로고침 시 화면 위치·탭·대화·세션 유지</td>
+      <td align="center">상태 복원 · 저장<br/>테스트 5건</td>
+    </tr>
+  </tbody>
+</table>
 
 - **테스트 실행**: `uv run pytest -v` — 외부 데이터(`data/`, `indexes/`)와 API 키(`.env`) 없이 **52 passed**
 
@@ -43,14 +72,47 @@ B2G 입찰지원 컨설팅 스타트업 '입찰메이트'의 사내 도구를 �
 
 </div>
 
-| 이름 | 주요 작업 | 개발 일지 |
-|---|---|---|
-| 서동현 | Top-K 비교, 단계별 지연 분석, 프롬프트 개선, 워밍업 순서 | [📝](https://app.notion.com/p/40f77fa64f7f803db89ffc7206703cc3?source=copy_link) |
-| 김건 | 초기 Baseline 구축, 임베딩 6종과 로컬 · 클라우드 답변 모델 비교, v2.4 재검증 | [📝](https://app.notion.com/p/40f77fa64f7f802c998fd9670e7efa66?source=copy_link) |
-| 김라희 | 베이스라인 엔진 개선과 실험 (프롬프트 · 창 크기, 다중 사업 검색, 후보 수, 거절 문구, 금액 단위), 작성 도우미, 프론트 작업 | [📝](https://app.notion.com/p/40f77fa64f7f80d29398f9eef19d229a?source=copy_link) |
-| 김주희 | 오타 강건성 실험, 평가 지표 계획, 프론트 디자인 | [📝](https://app.notion.com/p/40f77fa64f7f8051acddfd0718139e6d?source=copy_link) |
-| 신재민 | 청크 크기 · 오버랩, 청킹과 검색 방식(Dense / BM25 / Hybrid) 비교, 골든셋 점검 | [📝](https://app.notion.com/p/40f77fa64f7f80418065d1c7eef28a33?source=copy_link) |
-| 이주엽 | FastAPI 백엔드와 인증, 엔진 연결, Docker Compose, GCP VM 배포, Readme 작성 | [📝](https://app.notion.com/p/40f77fa64f7f808c9718c92bb7b3d518?source=copy_link) |
+<table>
+  <thead>
+    <tr>
+      <th width="90" align="center">이름</th>
+      <th>주요 작업</th>
+      <th width="90" align="center">개발 일지</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">서동현</td>
+      <td>Top-K 비교, 단계별 지연 분석, 프롬프트 개선, 워밍업 순서</td>
+      <td align="center"><a href="https://app.notion.com/p/40f77fa64f7f803db89ffc7206703cc3?source=copy_link">📝</a></td>
+    </tr>
+    <tr>
+      <td align="center">김건</td>
+      <td>초기 Baseline 구축, 임베딩 6종과 로컬 · 클라우드 답변 모델 비교, v2.4 재검증</td>
+      <td align="center"><a href="https://app.notion.com/p/40f77fa64f7f802c998fd9670e7efa66?source=copy_link">📝</a></td>
+    </tr>
+    <tr>
+      <td align="center">김라희</td>
+      <td>베이스라인 엔진 개선과 실험 (프롬프트 · 창 크기, 다중 사업 검색, 후보 수, 거절 문구, 금액 단위), 작성 도우미, 프론트 작업</td>
+      <td align="center"><a href="https://app.notion.com/p/40f77fa64f7f80d29398f9eef19d229a?source=copy_link">📝</a></td>
+    </tr>
+    <tr>
+      <td align="center">김주희</td>
+      <td>오타 강건성 실험, 평가 지표 계획, 프론트 디자인</td>
+      <td align="center"><a href="https://app.notion.com/p/40f77fa64f7f8051acddfd0718139e6d?source=copy_link">📝</a></td>
+    </tr>
+    <tr>
+      <td align="center">신재민</td>
+      <td>청크 크기 · 오버랩, 청킹과 검색 방식(Dense / BM25 / Hybrid) 비교, 골든셋 점검</td>
+      <td align="center"><a href="https://app.notion.com/p/40f77fa64f7f80418065d1c7eef28a33?source=copy_link">📝</a></td>
+    </tr>
+    <tr>
+      <td align="center">이주엽</td>
+      <td>FastAPI 백엔드와 인증, 엔진 연결, Docker Compose, GCP VM 배포, Readme 작성</td>
+      <td align="center"><a href="https://app.notion.com/p/40f77fa64f7f808c9718c92bb7b3d518?source=copy_link">📝</a></td>
+    </tr>
+  </tbody>
+</table>
 
 
 ## 목차
