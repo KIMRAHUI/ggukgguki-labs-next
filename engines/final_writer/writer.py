@@ -2236,7 +2236,9 @@ def form_example(doc_path: Path, message: str) -> str:
 def doc_from_history(history) -> Path | None:
     """앞 대화에서 마지막으로 다룬 사업 문서를 찾음
 
-    1) 답변 속 "문서:/출처: 파일명" 줄을 최근 것부터 찾는다 (가장 정확).  2) 없으면 대화 내용에서 사업명 단어로 찾되 검색은 쓰지 않는다.
+    1) 답변 속 "문서:/출처: 파일명" 줄을 최근 것부터 찾는다 (가장 정확).
+    2) 없으면 사용자(role=user) 질문에서 사업명 단어로 먼저 찾고,
+    3) 거기서도 못 찾았을 때만 챗봇 답변에서 찾는다 (검색은 쓰지 않는다).
     """
     la = _last_assistant(history)
     if la.startswith("어느 사업") or "<details>" in la:
@@ -2249,12 +2251,20 @@ def doc_from_history(history) -> Path | None:
         )
         if m and (CORPUS_DIR / m.group(1)).exists():
             return CORPUS_DIR / m.group(1)
+    # 챗봇 답변 속 흔한 단어("입찰", "업체" 등)가 다른 공고 파일명과 겹쳐 엉뚱한 공고가 선택되는 것을 막기 위해
+    # 사용자(role=user) 질문에서 먼저 찾고, 못 찾았을 때만 챗봇 답변에서 찾는다.
     for turn in reversed(history or []):
+        if turn.get("role") != "user":
+            continue
+        p, _ = find_doc(turn.get("content", ""), use_search=False)
+        if p is not None:
+            return p
+    for turn in reversed(history or []):
+        if turn.get("role") == "user":
+            continue
         c = turn.get("content", "")
         # 사업을 되묻거나 후보·공고 목록을 보여 준 답변에는 여러 공고 이름이 섞여 있어서 사업을 정하는 근거로 쓰지 않는다
-        if turn.get("role") != "user" and (
-            "<details>" in c or c.startswith("어느 사업")
-        ):
+        if "<details>" in c or c.startswith("어느 사업"):
             continue
         p, _ = find_doc(c, use_search=False)
         if p is not None:
