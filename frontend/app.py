@@ -40,7 +40,9 @@ BACKEND_URL = os.getenv("BACKEND_URL")
 # 백엔드 응답을 기다리는 최대 시간(초)입니다. httpx2 기본값(5초)은 LLM 답변에 너무 짧아 늘렸습니다.
 # 서버에 아예 연결이 안 될 때는 5초 안에 포기하고, 연결된 뒤 답변을 기다리는 시간만 길게 잡습니다.
 # 환경 변수 BACKEND_TIMEOUT 으로 바꿀 수 있습니다.
-BACKEND_TIMEOUT = httpx2.Timeout(float(os.getenv("BACKEND_TIMEOUT", "300")), connect=5.0)
+BACKEND_TIMEOUT = httpx2.Timeout(
+    float(os.getenv("BACKEND_TIMEOUT", "300")), connect=5.0
+)
 
 FRONTEND_DIR = Path(__file__).resolve().parent
 
@@ -71,7 +73,9 @@ def call_backend(engine_id: str, session_id: str, message: str) -> str:
     }
 
     response = (
-        httpx2.post(url=url, headers=headers, json=request_body, timeout=BACKEND_TIMEOUT)
+        httpx2.post(
+            url=url, headers=headers, json=request_body, timeout=BACKEND_TIMEOUT
+        )
         .raise_for_status()
         .json()
     )
@@ -792,6 +796,90 @@ def _build_sidebar_html(cat_box_uri: str) -> str:
 """
 
 
+_BROWSER_STATE_SECRET = os.getenv("BROWSER_STATE_SECRET", "gguk-chat-local-v1")
+
+
+def _has_loading_spinner(history) -> bool:
+    """채팅 기록에 아직 응답 대기 중(로딩 스피너) 메시지가 들어 있는지 확인합니다."""
+    for msg in history or []:
+        if not isinstance(msg, dict):
+            continue
+        content = msg.get("content", "")
+        if isinstance(content, str) and "bounce-dots" in content:
+            return True
+        if isinstance(content, list):
+            for part in content:
+                if isinstance(part, dict) and "bounce-dots" in str(
+                    part.get("text", "")
+                ):
+                    return True
+                if isinstance(part, str) and "bounce-dots" in part:
+                    return True
+    return False
+
+
+def _view_visibility(view) -> tuple[bool, bool]:
+    """저장된 화면 상태('chat' | 'landing') -> (landing_visible, chat_visible)."""
+    if view == "chat":
+        return False, True
+    return True, False
+
+
+def _resolve_tab(tab_id) -> str:
+    """저장된 탭 id가 유효한 엔진 id면 그대로, 아니면 첫 번째 탭 id를 돌려줍니다."""
+    valid = {eid for eid, _, _ in ENGINES}
+    if isinstance(tab_id, str) and tab_id in valid:
+        return tab_id
+    return ENGINES[0][0]
+
+
+def _restore_chat_state(saved) -> tuple[str, list, list, list]:
+    """새로고침 시 브라우저 저장소(BrowserState)에서 session_id와 대화 기록을 복원합니다."""
+    if isinstance(saved, dict) and saved.get("session_id"):
+        sid = str(saved["session_id"])
+        history = list(saved.get("history") or [])
+    else:
+        sid = str(uuid.uuid4())
+        history = []
+    return sid, history, history, history
+
+
+def _append_saved_turn(
+    prev_saved, session_id: str, user_text: str, assistant_reply: str
+) -> dict:
+    """브라우저 저장소(BrowserState)에 이번 질문·답변 턴을 누적합니다."""
+    prev = prev_saved if isinstance(prev_saved, dict) else {}
+    sid = session_id or prev.get("session_id") or str(uuid.uuid4())
+    history = list(prev.get("history") or [])
+    if user_text.strip() and assistant_reply and "bounce-dots" not in assistant_reply:
+        history = [
+            *history,
+            {"role": "user", "content": user_text},
+            {"role": "assistant", "content": assistant_reply},
+        ]
+    return {"session_id": sid, "history": history}
+
+
+def with_browser_persistence(ui_chat_fn):
+    """with_ui_extras 래퍼를 감싸 답변 완료 시 BrowserState(additional_outputs)에 직접 저장합니다."""
+
+    def chat(message, history, session_id: str, prev_saved):
+        text = _message_text(message).strip()
+        base_saved = (
+            prev_saved
+            if isinstance(prev_saved, dict) and prev_saved.get("session_id")
+            else {"session_id": session_id or str(uuid.uuid4()), "history": []}
+        )
+        for reply in ui_chat_fn(message, history, session_id):
+            if isinstance(reply, str) and "bounce-dots" in reply:
+                yield reply, base_saved
+            else:
+                updated = _append_saved_turn(base_saved, session_id, text, str(reply))
+                yield reply, updated
+
+    return chat
+
+
 def build_app():
     """랜딩 화면 + 실제 백엔드 연결 챗봇 화면을 만듭니다."""
     logo_uri = _img_data_uri("logo.png")
@@ -799,6 +887,27 @@ def build_app():
     cat_box_uri = _img_data_uri("cat_box.png")
 
     with gr.Blocks(title=APP_TITLE) as demo:
+        # 현재 보고 있는 화면(랜딩 vs 챗봇), 선택된 탭, 탭별 대화 기록을 최상위 BrowserState로 선언해
+        # chat_col(visible=False) 때문에 새로고침 직후 마운트되지 않는 문제를 막습니다.
+        view_state = gr.BrowserState(
+            default_value="landing",
+            storage_key="gguk_view",
+            secret=_BROWSER_STATE_SECRET,
+        )
+        tab_state = gr.BrowserState(
+            default_value=ENGINES[0][0],
+            storage_key="gguk_tab",
+            secret=_BROWSER_STATE_SECRET,
+        )
+        saved_states = {
+            engine_id: gr.BrowserState(
+                default_value={"session_id": "", "history": []},
+                storage_key=f"gguk_chat_{engine_id}",
+                secret=_BROWSER_STATE_SECRET,
+            )
+            for engine_id, _, _ in ENGINES
+        }
+
         # 전역 상단 헤더 (랜딩 ↔ 대화 화면 전환 시 로고 클릭으로 홈 복귀)
         gr.HTML(_build_header_html(logo_uri), elem_id="gguk-global-header")
 
@@ -823,23 +932,26 @@ def build_app():
                     f'<img src="{cat_peek_uri}" alt="" aria-hidden="true" class="gguk-chat-peek-img" />',
                     elem_id="gguk-chat-peek-wrap",
                 )
-                with gr.Tabs(elem_id="gguk-tabs"):
+                with gr.Tabs(elem_id="gguk-tabs") as tabs:
                     for engine_id, label, _intro in ENGINES:
-                        with gr.Tab(label):
-                            # 탭마다 session_id 를 따로 둡니다 (원본 동작 100% 유지)
+                        with gr.Tab(label, id=engine_id) as tab:
+                            # 탭마다 session_id 와 대화 기록을 브라우저 localStorage(BrowserState)에 보존합니다.
                             session_state = gr.State(value=lambda: str(uuid.uuid4()))
+                            saved_state = saved_states[engine_id]
+                            chatbot = gr.Chatbot(
+                                show_label=False,
+                                height="calc(100dvh - 300px)",
+                                min_height=340,
+                                max_height=680,
+                            )
 
-                            gr.ChatInterface(
-                                with_ui_extras(
-                                    make_chat_fn(engine_id)
-                                ),  # [수정 ④] 원본 chat 을 화면 기능으로 감쌈
-                                additional_inputs=[session_state],
-                                chatbot=gr.Chatbot(
-                                    show_label=False,
-                                    height="calc(100dvh - 300px)",
-                                    min_height=340,
-                                    max_height=680,
-                                ),
+                            ci = gr.ChatInterface(
+                                with_browser_persistence(
+                                    with_ui_extras(make_chat_fn(engine_id))
+                                ),  # [수정 ④] 원본 chat 을 화면 기능 + 브라우저 저장으로 감쌈
+                                additional_inputs=[session_state, saved_state],
+                                additional_outputs=[saved_state],
+                                chatbot=chatbot,
                                 textbox=gr.MultimodalTextbox(
                                     placeholder="공고에 대해 물어보세요",
                                     show_label=False,
@@ -851,14 +963,48 @@ def build_app():
                                 api_name=f"chat_{engine_id}",
                             )
 
-        btn_go_chat.click(
-            fn=lambda: (gr.update(visible=False), gr.update(visible=True)),
+                            tab.select(
+                                fn=lambda eid=engine_id: eid,
+                                inputs=[],
+                                outputs=[tab_state],
+                                show_progress="hidden",
+                            )
+                            demo.load(
+                                fn=_restore_chat_state,
+                                inputs=[saved_state],
+                                outputs=[
+                                    session_state,
+                                    chatbot,
+                                    ci.chatbot_state,
+                                    ci.chatbot_value,
+                                ],
+                                show_progress="hidden",
+                            )
+
+        def _apply_view(view):
+            land_vis, chat_vis = _view_visibility(view)
+            return gr.update(visible=land_vis), gr.update(visible=chat_vis)
+
+        demo.load(
+            fn=_apply_view,
+            inputs=[view_state],
             outputs=[landing_col, chat_col],
             show_progress="hidden",
         )
+        demo.load(
+            fn=lambda tid: gr.Tabs(selected=_resolve_tab(tid)),
+            inputs=[tab_state],
+            outputs=[tabs],
+            show_progress="hidden",
+        )
+        btn_go_chat.click(
+            fn=lambda: (gr.update(visible=False), gr.update(visible=True), "chat"),
+            outputs=[landing_col, chat_col, view_state],
+            show_progress="hidden",
+        )
         btn_go_landing.click(
-            fn=lambda: (gr.update(visible=True), gr.update(visible=False)),
-            outputs=[landing_col, chat_col],
+            fn=lambda: (gr.update(visible=True), gr.update(visible=False), "landing"),
+            outputs=[landing_col, chat_col, view_state],
             show_progress="hidden",
         )
 

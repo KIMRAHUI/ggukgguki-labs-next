@@ -112,3 +112,69 @@ def test_make_chat_fn_handles_unexpected_exception(frontend_app, monkeypatch):
         chat("안녕", [], "sess-1")
         == "서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요."
     )
+
+
+def test_restore_chat_state_creates_new_session_when_empty(frontend_app):
+    sid, hist, ci_hist, ci_val = frontend_app._restore_chat_state(
+        {"session_id": "", "history": []}
+    )
+    assert sid
+    assert hist == []
+    assert ci_hist == []
+    assert ci_val == []
+
+
+def test_restore_chat_state_restores_saved_session_and_history(frontend_app):
+    prev_hist = [
+        {"role": "user", "content": "꾹하"},
+        {"role": "assistant", "content": "안녕하세요!"},
+    ]
+    sid, hist, ci_hist, ci_val = frontend_app._restore_chat_state(
+        {"session_id": "saved-sid-123", "history": prev_hist}
+    )
+    assert sid == "saved-sid-123"
+    assert hist == prev_hist
+    assert ci_hist == prev_hist
+    assert ci_val == prev_hist
+
+
+def test_with_browser_persistence_skips_loading_and_appends_turn(frontend_app):
+    def fake_ui_chat(message, history, session_id):
+        yield frontend_app.BOUNCE_DOTS_HTML
+        yield "안녕하세요! 무엇을 도와드릴까요?"
+
+    wrapped = frontend_app.with_browser_persistence(fake_ui_chat)
+    prev = {
+        "session_id": "sid-1",
+        "history": [
+            {"role": "user", "content": "꾹하"},
+            {"role": "assistant", "content": "반가워요"},
+        ],
+    }
+    outputs = list(wrapped("안녕", [], "sid-1", prev))
+    assert len(outputs) == 2
+    # 첫 yield(로딩 스피너)는 기존 저장 기록을 그대로 유지한다
+    assert outputs[0] == (frontend_app.BOUNCE_DOTS_HTML, prev)
+    # 두 번째 yield(최종 답변)는 이번 턴을 누적해 BrowserState에 저장한다
+    reply, saved = outputs[1]
+    assert reply == "안녕하세요! 무엇을 도와드릴까요?"
+    assert saved["session_id"] == "sid-1"
+    assert len(saved["history"]) == 4
+    assert saved["history"][-2] == {"role": "user", "content": "안녕"}
+    assert saved["history"][-1] == {
+        "role": "assistant",
+        "content": "안녕하세요! 무엇을 도와드릴까요?",
+    }
+
+
+def test_view_visibility_keeps_chat_or_defaults_to_landing(frontend_app):
+    assert frontend_app._view_visibility("chat") == (False, True)
+    assert frontend_app._view_visibility("landing") == (True, False)
+    assert frontend_app._view_visibility(None) == (True, False)
+
+
+def test_resolve_tab_keeps_valid_engine_or_falls_back(frontend_app):
+    assert frontend_app._resolve_tab("final_writer") == "final_writer"
+    assert frontend_app._resolve_tab("final") == "final"
+    assert frontend_app._resolve_tab("unknown") == frontend_app.ENGINES[0][0]
+    assert frontend_app._resolve_tab(None) == frontend_app.ENGINES[0][0]
