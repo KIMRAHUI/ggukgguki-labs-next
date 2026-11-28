@@ -15,6 +15,8 @@ import os
 import re
 import threading
 
+from loguru import logger
+
 from engines.final import baseline as _base
 from engines.final_writer import writer as _writer
 
@@ -79,11 +81,9 @@ def _format_context(retrieved):
     if (
         os.getenv("SHOW_CTX") == "1"
     ):  # 확인용: $env:SHOW_CTX="1" → 모델에게 간 글을 백엔드 터미널에 출력
-        print(
-            "\n=====[모델에게 간 컨텍스트]=====\n"
-            + cleaned[:6000]
-            + "\n=====[끝]=====",
-            flush=True,
+        logger.debug(
+            "\n=====[모델에게 간 컨텍스트]=====\n{}\n=====[끝]=====",
+            cleaned[:6000],
         )
     return cleaned
 

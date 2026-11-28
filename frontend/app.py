@@ -24,6 +24,7 @@ from urllib.parse import quote
 import gradio as gr
 import httpx2
 from dotenv import load_dotenv
+from loguru import logger
 
 # [수정 끝 ①]
 
@@ -106,14 +107,14 @@ def make_chat_fn(engine_id: str):
             # 백엔드에서 에러가 발생한 경우입니다(엔진 로딩, API Key 인증 등).
             resp = e.response.json()
             detail = resp["detail"]
-            print(f"[backend error] {e.response.status_code}")
+            logger.warning("[backend error] status={}", e.response.status_code)
             return detail
         except httpx2.ReadTimeout:
             # 서버에는 연결됐지만 답변이 늦어지는 경우입니다.
             return "답변이 오래 걸리고 있습니다. 잠시 후 다시 시도해 주세요."
         except Exception as e:
-            # 개발 중에는 터미널에서 원인을 확인할 수 있도록 출력합니다.
-            print(f"[backend error] {e}")
+            # logger.exception()은 loguru 기본값(diagnose=True)에서 headers의 X-API-KEY까지 노출할 수 있어 logger.error 사용
+            logger.error("[backend error] {}: {}", type(e).__name__, e)
             return "서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요."
 
     return chat
