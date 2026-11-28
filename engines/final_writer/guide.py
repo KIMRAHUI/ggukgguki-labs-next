@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import contextlib
 import json
 import os
 import re
 import time
-import unicodedata
 from pathlib import Path
 
 from engines.final import config
 from engines.final_writer.writer import (
+    _DEBUG_LOCK,
     GENERIC,
     GUIDE_PROMPT,
     GUIDE_VERSION,
@@ -22,11 +21,9 @@ from engines.final_writer.writer import (
     NUM,
     OUT_DIR,
     PARALLEL,
-    ROOT,
     SUBTOTAL,
     TOT,
     USE_MODEL,
-    _DEBUG_LOCK,
     sq,
 )
 

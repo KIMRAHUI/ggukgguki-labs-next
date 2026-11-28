@@ -78,8 +78,8 @@ def n_chat(state):
     from engines.final_writer import writer as _w
 
     q = state["question"]
-    if _FILLER.match(q.strip()) and _w._last_assistant(
-        state.get("history")
-    ).startswith(_w._PFX):  # 사업을 되묻는 중에 추임새만 오면 다시 되묻는다
+    if _FILLER.match(q.strip()) and _w._last_assistant(state.get("history")).startswith(
+        _w._PFX
+    ):  # 사업을 되묻는 중에 추임새만 오면 다시 되묻는다
         return {"answer": _w.ASK_PROJECT + _w._project_table()}
     return {"answer": small_talk(q) or HELP_TEXT}

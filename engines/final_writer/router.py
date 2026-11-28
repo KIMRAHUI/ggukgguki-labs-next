@@ -3,33 +3,22 @@
 from __future__ import annotations
 
 import re
-import unicodedata
 from pathlib import Path
 from typing import TypedDict
 
 from engines.final_writer.budget import (
     ASK_MARK,
-    _budget_amounts,
     _budget_cands,
     _budget_doc,
     _budget_files,
     _budget_label,
-    _budget_names,
     _budget_parts,
     _is_generic_budget,
-    _won,
     n_budget,
     n_budget_ask,
     rank_answer,
 )
 from engines.final_writer.chat import (
-    _BID_WORDS,
-    _FILLER,
-    _GREET,
-    _HELP,
-    _OFFTOPIC,
-    _THANKS,
-    HELP_TEXT,
     WHAT_TO_ASK,
     n_chat,
     small_talk,
@@ -49,7 +38,6 @@ from engines.final_writer.writer import (
     GENERIC,
     GUIDE_WORDS,
     ROOT,
-    USE_MODEL,
     _norm,
     _tokens,
     doc_from_history,

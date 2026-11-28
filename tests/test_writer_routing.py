@@ -66,7 +66,9 @@ def test_small_talk_returns_none_for_bid_or_long_queries(msg):
         ),
     ],
 )
-def test_route_dispatches_expected_branch(fake_corpus, question, history, expected_route):
+def test_route_dispatches_expected_branch(
+    fake_corpus, question, history, expected_route
+):
     state = {"question": question, "history": history}
     assert writer.route(state) == expected_route
 
@@ -199,4 +201,3 @@ def test_budget_ask_lists_fake_corpus(fake_corpus):
     out = budget.n_budget_ask({"question": "소요예산 알려줘", "history": []})
     assert "공고 2개 목록 보기" in out["answer"]
     assert "한국전자" in out["answer"]
-
