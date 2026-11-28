@@ -41,6 +41,9 @@ frontend = [
     "gradio>=6.31.0",
     "httpx>=0.28.1"
 ]
+dev = [
+    "pytest>=9.2.0",
+]
 
 
 [tool.uv.sources]
@@ -52,3 +55,7 @@ torch = [
 name = "pytorch-cu130"
 url = "https://download.pytorch.org/whl/cu130"
 explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
