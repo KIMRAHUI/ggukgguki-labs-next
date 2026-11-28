@@ -38,6 +38,7 @@ from typing import TypedDict
 import numpy as np
 import pandas as pd
 from dotenv import load_dotenv
+from loguru import logger
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
 from langchain.messages import AIMessage, HumanMessage, SystemMessage
@@ -341,9 +342,11 @@ def load_documents():
         )
 
     if missing:
-        print(f"주의: txt 를 못 찾았거나 비어 있는 문서 {len(missing)}개 (제외됨)")
+        logger.warning(
+            "주의: txt 를 못 찾았거나 비어 있는 문서 {}개 (제외됨)", len(missing)
+        )
         for name in missing[:5]:
-            print("  -", name)
+            logger.warning("  - {}", name)
     return documents
 
 
@@ -385,7 +388,7 @@ def build_vector_store():
     vector_store = make_store(embedding_model)
 
     if DONE_FILE.exists() and not REBUILD_DB:
-        print(f"저장된 벡터 DB를 사용합니다: {DB_DIR.name}")
+        logger.info("저장된 벡터 DB를 사용합니다: {}", DB_DIR.name)
         return vector_store
 
     if not TXT_DIR.is_dir():
@@ -397,8 +400,10 @@ def build_vector_store():
 
     documents = load_documents()
     chunks = split_documents(documents)
-    print(
-        f"문서 {len(documents)}개 -> 조각 {len(chunks)}개를 임베딩합니다. (몇 분 걸림)"
+    logger.info(
+        "문서 {}개 -> 조각 {}개를 임베딩합니다. (몇 분 걸림)",
+        len(documents),
+        len(chunks),
     )
 
     start = time.time()
@@ -406,10 +411,12 @@ def build_vector_store():
         vector_store.add_documents(documents=chunks[i : i + EMBED_BATCH])
         done = min(i + EMBED_BATCH, len(chunks))
         if done % (EMBED_BATCH * 10) == 0 or done == len(chunks):
-            print(f"  {done} / {len(chunks)} ({time.time() - start:.0f}초 경과)")
+            logger.info(
+                "  {} / {} ({:.0f}초 경과)", done, len(chunks), time.time() - start
+            )
 
     DONE_FILE.write_text(f"chunks={len(chunks)}\n", encoding="utf-8")
-    print("벡터 DB 저장 완료")
+    logger.info("벡터 DB 저장 완료")
     return vector_store
 
 
@@ -445,7 +452,7 @@ def _report_usage():
     if not USAGE["calls"] or PROVIDER != "openai":
         return
     avg = USAGE["reasoning"] / USAGE["calls"]
-    print(f"답변 모델 생각 토큰: {USAGE['reasoning']:,} (호출당 평균 {avg:.0f})")
+    logger.info("답변 모델 생각 토큰: {:,} (호출당 평균 {:.0f})", USAGE["reasoning"], avg)
     try:
         from judge import report_usage
 
@@ -453,7 +460,7 @@ def _report_usage():
             "openai", CHAT_MODEL, Path(f"answer_{CHAT_MODEL}_{REASONING_EFFORT}"), USAGE
         )
     except ImportError:
-        print(f"답변 토큰 사용: {USAGE}")
+        logger.info("답변 토큰 사용: {}", USAGE)
 
 
 atexit.register(_report_usage)
@@ -482,11 +489,11 @@ def get_reranker():
         from sentence_transformers import CrossEncoder
 
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        print(f"리랭커 불러오는 중: {RERANK_MODEL} (장치: {device})", flush=True)
+        logger.info("리랭커 불러오는 중: {} (장치: {})", RERANK_MODEL, device)
         ce = CrossEncoder(RERANK_MODEL, device=device, max_length=RERANK_MAX_LENGTH)
         if RERANK_FP16 and device == "cuda":
             ce.model.half()
-            print("리랭커 fp16 적용", flush=True)
+            logger.info("리랭커 fp16 적용")
         _resources["reranker"] = ce
     return _resources["reranker"]
 

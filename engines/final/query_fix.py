@@ -26,6 +26,7 @@ from difflib import (
 from pathlib import Path
 
 import pandas as pd
+from loguru import logger
 
 # =====================================================================
 # 설정
@@ -141,8 +142,9 @@ class QueryFixer:
                     )
                 )
         else:
-            print(
-                f"[query_fix] 말뭉치 폴더가 없어 data_list.csv 만으로 사전을 만듭니다: {corpus_dir}"
+            logger.warning(
+                "[query_fix] 말뭉치 폴더가 없어 data_list.csv 만으로 사전을 만듭니다: {}",
+                corpus_dir,
             )
 
         return {w for w, count in freq.items() if count >= MIN_KNOWN_FREQ}
