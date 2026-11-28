@@ -44,14 +44,11 @@ final 엔진(#43, 루나 키메라 / 로컬 키메라)용 복사본: engines/rer
 
 from __future__ import annotations
 
-import contextlib
-import json
 import os
 import re
 import time
 import unicodedata
 from pathlib import Path
-from typing import TypedDict
 
 from engines.final import config
 
@@ -292,102 +289,26 @@ def find_doc(message: str, use_search: bool = True, fuzzy: bool = False):
 
 
 # =====================================================================
-# 1·3·4. 평가표 추출 · 안내 작성 · docx 생성: guide.py 로 분리 (기존 이름 유지)
+# 1·3·4·4-2. 가이드·서식 모듈 re-export (순환 참조 방지를 위해 공용 함수 아래에서 import)
 # =====================================================================
-from engines.final_writer.guide import (
-    ABSOLUTE,
-    CACHE_DIR,
-    FEWSHOTS,
-    LEVEL_TEXT,
-    PROMISE,
-    VERIFIED_PATH,
-    _BULLET,
-    _FEWSHOT_VALUES,
-    _FEWSHOT_WHERE,
-    _GROUP_NUM,
-    _LABEL_HINT,
-    _LAST_CELL_FALLBACK,
-    _LEAD,
-    _NAME_END,
-    _PLACEHOLDER,
-    _QUANT_FINANCE,
-    _QUANT_PRICE,
-    _cache_path,
-    _clean_example,
-    _clean_must,
-    _clean_text,
-    _downgrade_thin_full,
-    _extract_items,
-    _extract_items_raw,
-    _fix_group_name,
-    _model_todo,
-    _note_low_sum,
-    _pick,
-    _plain_name,
-    _split_criteria,
-    _verified_items,
-    _verified_tables,
-    _write_guides,
-    build_docx,
-    drop_promises,
-    extract_items,
-    fewshot_text,
-    has_promise,
-    item_ref,
-    level_text,
-    make_guide,
-    mask_names,
-    merge_rows,
-    out_path,
-    parse_guide,
-    parse_guide_json,
-    parse_guide_labels,
-    parse_table,
-    quant_guide,
-    quant_kind,
-    soften,
-    table_blocks,
-    template_guide,
-    write_guides,
-)
-
-# =====================================================================
-# 4-2. 서식(양식) 예시: form.py 로 분리 (기존 이름 유지)
-# =====================================================================
-from engines.final_writer.form import (
-    DOC_RULES,
-    EXAMPLE_ROWS,
+from engines.final_writer.form import (  # noqa: E402, F401
     FAKE_LABEL_MAX,
     FAKE_RULES,
-    FORM_FILE_WORDS,
-    FORM_STOP,
-    FORM_TITLE,
-    FORM_TITLE_LOOSE,
-    FORM_TITLE_ROMAN,
-    GRID_ALL,
-    GRID_KEEP,
-    MAX_FORM_LINES,
     SKIP_MARK,
-    UNIT_ONLY,
-    _FORM_KIND,
-    _MARK_COLOR,
-    _clean_form_title,
-    _clean_label,
-    _example_for,
-    _find_forms,
-    _header_only_grids,
-    _lookup,
     build_form_docx,
     fill_form,
-    fill_form_base,
     find_forms,
     form_example,
-    form_label,
-    form_out_path,
     load_meta,
-    missing_form_word,
     pick_form,
-    wants_form_file,
+)
+from engines.final_writer.guide import (  # noqa: E402, F401
+    CACHE_DIR,
+    _cache_path,
+    build_docx,
+    extract_items,
+    make_guide,
+    write_guides,
 )
 
 
@@ -431,62 +352,38 @@ def doc_from_history(history) -> Path | None:
 
 
 # =====================================================================
-# 5. 랭그래프 · 라우터: router.py 로 분리 (기존 이름 유지)
+# 5. 랭그래프 · 라우터 · 하위 모듈 re-export (baseline.py·테스트·하위 모듈 호환 유지)
 # =====================================================================
-from engines.final_writer.router import (
+from engines.final_writer.budget import (  # noqa: E402, F401
     ASK_MARK,
-    ASK_PROJECT,
-    GuideState,
+    _budget_label,
+    n_budget,
+    n_budget_ask,
+    rank_answer,
+)
+from engines.final_writer.chat import (  # noqa: E402, F401
     HELP_TEXT,
     WHAT_TO_ASK,
-    _BID_WORDS,
-    _FILLER,
-    _GREET,
-    _HELP,
-    _OFFTOPIC,
+    n_chat,
+    small_talk,
+)
+from engines.final_writer.router import (  # noqa: E402, F401
     _PFX,
-    _PROJECT_Q,
-    _THANKS,
-    _WHOLE_Q,
-    _budget_amounts,
-    _budget_cands,
-    _budget_doc,
-    _budget_files,
-    _budget_label,
-    _budget_names,
-    _budget_parts,
-    _graph,
-    _is_generic_budget,
+    ASK_PROJECT,
+    GuideState,
     _last_assistant,
     _last_user,
-    _looks_like_pick,
-    _original_question,
-    _pick_ok,
-    _project_followup,
     _project_table,
-    _seen_in_last_answer,
-    _won,
     answer,
     build_graph,
     get_graph,
     is_form_request,
     is_guide_request,
-    n_budget,
-    n_budget_ask,
-    n_build,
-    n_chat,
-    n_extract,
-    n_fallback,
-    n_find_doc,
-    n_form,
-    n_rag,
-    n_write,
     needs_project,
-    rank_answer,
     route,
-    schedule_answer,
-    small_talk,
 )
+from engines.final_writer.schedule import schedule_answer  # noqa: E402, F401
+
 
 # =====================================================================
 # 6. 에이전트 도구 (@tool) 와 양식 예시 루브릭 평가
