@@ -59,6 +59,41 @@ B2G 입찰지원 컨설팅 스타트업 '입찰메이트'의 사내 도구를 �
 - **테스트 실행**: `uv run pytest -v` — 외부 데이터(`data/`, `indexes/`)와 API 키(`.env`) 없이 **52 passed**
 
 
+## 데모
+
+> **[Hugging Face Space에서 직접 써보기](https://kimrahui-ggukgguki-labs-demo.hf.space)** (가상 공고 3건 · 로컬 / 고성능 / 작성 꾹꾹이 3개 탭)
+
+![데모 흐름](./images/demo_flow_blur.gif)
+
+- **공고는 모두 가상입니다.** 원본 공고는 비밀유지 조항으로 공개할 수 없어서, 실제 입찰과 무관한 가상 공고 3건으로 만들었습니다.
+- OpenAI를 먼저 쓰고, 막히면 Gemma(`google/gemma-4-E2B-it`)로 자동 전환됩니다.
+- 무료 서버(CPU)라서 **처음 한 번과 Gemma로 답할 때는 응답이 느립니다.**
+- 성능 수치(정답률 91.8% 등)는 원본 환경(실제 공고 98건) 기준이며, 데모는 동작을 직접 써보는 용도입니다.
+
+<details>
+<summary><b>어떤 공고가 있고, 무엇을 물어보면 되나요?</b></summary>
+
+#### 데모에 들어 있는 가상 공고
+
+| 발주 기관 | 사업명 | 사업 금액 | 제출 마감 |
+|---|---|---|---|
+| 한빛시청 | 스마트 민원 안내 챗봇 구축 | 1억 8천만 원 | 2026-12-15 |
+| 누리진흥원 | 데이터 통합 관리 시스템 고도화 | 2억 4,500만 원 | 2026-12-18 |
+| 푸른공사 | 시설물 점검 AI 영상분석 시스템 개발 | 4억 2천만 원 | 2026-12-22 |
+
+#### 이런 질문을 해보세요
+
+| 탭 | 질문 예시 |
+|---|---|
+| 로컬 · 고성능 꾹꾹이 | `한빛시청 사업 예산 알려줘` |
+| 로컬 · 고성능 꾹꾹이 | `누리진흥원 제안서 평가 기준이 뭐야?` |
+| 로컬 · 고성능 꾹꾹이 | `푸른공사 입찰 참가 자격이 어떻게 돼?` |
+| 작성 꾹꾹이 | `누리진흥원 서식 예시 보여줘` (별지 제2호 작성 예시 Word 파일 생성) |
+| 작성 꾹꾹이 | `한빛시청 제안서 작성 가이드 만들어줘` |
+
+</details>
+
+
 ## 팀
 
 <table>
@@ -91,6 +126,9 @@ B2G 입찰지원 컨설팅 스타트업 '입찰메이트'의 사내 도구를 �
     </tr>
   </tbody>
 </table>
+
+<details>
+<summary><b>팀원별 주요 작업 · 개발 일지</b></summary>
 
 <table>
   <thead>
@@ -134,9 +172,12 @@ B2G 입찰지원 컨설팅 스타트업 '입찰메이트'의 사내 도구를 �
   </tbody>
 </table>
 
+</details>
+
 
 ## 목차
 
+- [데모](#데모)
 - [시스템 구조](#시스템-구조)
 - [엔진](#엔진)
 - [기술 스택](#기술-스택)
@@ -258,6 +299,9 @@ flowchart TD
 
 ## 기술 스택
 
+<details>
+<summary><b>전체 기술 스택 보기</b> (preprocess · backend · engines · frontend · infra)</summary>
+
 ### preprocess: 데이터 전처리
 
 | 라이브러리 | 용도 |
@@ -302,6 +346,8 @@ flowchart TD
 | NVIDIA Container Toolkit | 컨테이너에서 GPU(L4) 사용 |
 | GCP Compute Engine | 배포 환경 (g2-standard-4, NVIDIA L4) |
 | uv | Python 의존성 관리 및 lock 기반 패키지 설치 |
+
+</details>
 
 
 ## 데이터
@@ -446,7 +492,10 @@ curl -X POST http://localhost:8000/chat/ \
   -H "X-API-KEY: $X_API_KEY" -H "Content-Type: application/json" \
   -d '{"engine_id":"final","session_id":"<uuid>","message":"<질문>"}'
 ```
-### 오류 처리
+
+<details>
+<summary><b>오류 처리</b></summary>
+
 실패 지점별로 오류코드를 분기합니다. 서버에 로그를 남기고, 클라이언트에는 원인을 노출하지 않는 짧은 메시지만 전달합니다.
 
 | 단계 | 상태 코드 | 처리 |
@@ -457,7 +506,12 @@ curl -X POST http://localhost:8000/chat/ \
 | 엔진 로딩 실패 | 503 | 로그 기록 후 응답 |
 | 응답 생성 실패 | 500 | 로그 기록, 대화 기록 저장 생략 |
 
+</details>
+
 ## 엔진 추가
+
+<details>
+<summary><b>새 엔진 추가 방법과 함수 규격</b></summary>
 
 새 엔진은 `engines/` 아래에 폴더를 만들어 추가합니다.
 
@@ -477,8 +531,13 @@ curl -X POST http://localhost:8000/chat/ \
 
 > `engine_id`는 폴더 이름, `config.py`, `frontend/app.py`에서 **글자까지 동일하게** 맞춰야 합니다. 하나라도 다르면 404가 발생합니다.
 
+</details>
+
 
 ## 평가
+
+<details>
+<summary><b>평가 실행 방법</b> (골든셋 점검 · 샘플 질문 · 골든셋 평가)</summary>
 
 실행 전에 `data/`와 `indexes/`가 준비되어 있어야 합니다. 모든 명령은 프로젝트 루트에서 실행합니다.
 
@@ -518,6 +577,8 @@ uv run python evaluate.py --engine agent --no-judge
 - 결과는 `outputs/`에 문항별로 저장됩니다.
 - 시트 기록에는 `.env`의 `SHEET_WEBHOOK_URL`, `SHEET_SECRET`, `EXPERIMENT_AUTHOR`가 필요합니다.
 - 설정 비교는 `engines/local_final/config.py`의 `RERANK`, `RERANK_POOL`, `TOP_K` 등을 수정한 뒤 `--name`을 바꿔 실행합니다.
+
+</details>
 
 ## 보고서 · 발표 자료
 
